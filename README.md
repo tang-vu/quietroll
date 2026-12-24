@@ -2,7 +2,7 @@
 
 **Show the budget. Let each winner check their own award. Keep the roster off the public web.**
 
-[Open the grant desk](https://tang-vu.github.io/quietroll/) · [AnomaPay](https://anomapay.app/) · [BNB Chain support](https://anoma.net/blog/the-anomapay-public-beta-is-live-on-bnb-chain)
+[Open the grant desk](https://tang-vu.github.io/quietroll/) · [Watch the 48-second pitch](https://tang-vu.github.io/quietroll/quietroll.mp4) · [AnomaPay](https://anomapay.app/) · [BNB Chain support](https://anoma.net/blog/the-anomapay-public-beta-is-live-on-bnb-chain)
 
 A hackathon organizer is about to distribute 3,000 USDC. Two winners share a destination. Another sent an EVM address instead of an AnomaPay Pay Address. A spreadsheet might silently accept all three. QuietRoll holds the batch, checks each destination with the Anoma App SDK and helps issue individual inclusion tickets before a shielded payout.
 
