@@ -6,6 +6,20 @@
 
 A hackathon organizer is about to distribute 3,000 USDC. Two winners share a destination. Another sent an EVM address instead of an AnomaPay Pay Address. A spreadsheet might silently accept all three. QuietRoll holds the batch, checks each destination with the Anoma App SDK and helps issue individual inclusion tickets before a shielded payout.
 
+## Walkthrough in four frames
+
+![Find a reused address before sending](quietroll-1.png)
+
+<details><summary>View the remaining steps</summary>
+
+![Catch a valid address given for the wrong contact](quietroll-2.png)
+
+![Verify the recipient’s own allocation](quietroll-3.png)
+
+![Reject a changed amount](quietroll-4.png)
+
+</details>
+
 ## One-minute judge path
 
 1. Open the sample. Inspect the duplicate pair and the public wallet. Summary export is locked.
