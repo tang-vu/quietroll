@@ -12,3 +12,11 @@ await build({entryPoints:['app.js'],outfile:'desk.js',bundle:true,minify:true,pl
  b.onLoad({filter:/.*/,namespace:'local'},()=>({contents:'import bs58 from "bs58";import CRC32 from "crc-32";\n'+module[1]+'\nexport {isValidPayAddress,decodePayAddress,encodePayAddress}',resolveDir:process.cwd()}))
  }}]})
 writeFileSync('NOTICES.txt',['@anomaorg/anoma-app-sdk','base-x','bs58','crc-32'].map(n=>n+'\n'+readFileSync('node_modules/'+n+'/LICENSE'+(n==='base-x'?'.md':''),'utf8')).join('\n\n'))
+
+// Publish the matching client and stylesheet even when a returning browser caches an older version.
+import {createHash} from 'node:crypto'
+const html=readFileSync('index.html','utf8').replace(/"(desk\.js|style\.css)(?:\?v=[a-f0-9]+)?"/g,(_,name)=>{
+ const id=createHash('sha256').update(readFileSync(name)).digest('hex').slice(0,12)
+ return '"'+name+'?v='+id+'"'
+})
+writeFileSync('index.html',html)
