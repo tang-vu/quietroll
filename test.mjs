@@ -35,3 +35,40 @@ test('changed award, salt, root or sibling fails',async()=>{
  assert.ok(!await verify(t,a,root))
 })
 test('a blocked file cannot be sealed',async()=>assert.rejects(()=>seal(example,'1',false)))
+
+import {lock,unlock,validate} from './vault.js'
+const pass='test only passphrase 123'
+const snapshot=async()=>({rows:copy(),budget:cap,checked:[0,2,4],live:false,sealed:await seal(example,cap,false)})
+test('resume with identical proofs and progress, unique file each time',async()=>{
+ const state=await snapshot(),first=await lock(state,pass),again=await lock(state,pass)
+ assert.notEqual(first,again)
+ for(const value of [state.sealed.root,pass,state.rows[0].ref,state.rows[1].address])assert.ok(!first.includes(value))
+ assert.deepEqual(await unlock(first,pass),state)
+})
+test('reject wrong passphrase, modified file, unknown format and oversized input',async()=>{
+ const file=await lock(await snapshot(),pass),obj=JSON.parse(file)
+ await assert.rejects(()=>unlock(file,pass+'!'))
+ obj.data=(obj.data[0]==='a'?'b':'a')+obj.data.slice(1)
+ await assert.rejects(()=>unlock(JSON.stringify(obj),pass))
+ for(const f of ['{}','a'.repeat(1600001),JSON.stringify({...obj,format:'other'})])await assert.rejects(()=>unlock(f,pass))
+})
+test('verify roster and proof bindings before replacing the workspace',async()=>{
+ const base=await snapshot()
+ for(const change of [s=>s.checked.push(0),s=>s.checked.push(-1),s=>s.rows[0].ref='bad input',
+   s=>s.sealed.tickets.reverse(),s=>s.sealed.tickets[0].amount='123.00',s=>s.live=true,
+   s=>s.sealed.tickets[1].salt='a'.repeat(64),s=>s.budget='1',s=>s.rows.push(s.rows[1])]){
+  const s=structuredClone(base);change(s)
+  await assert.rejects(()=>validate(s))
+ }
+ await assert.rejects(()=>lock(base,'1234'))
+})
+test('500 real SDK fixtures retain all 500 private tickets across file recovery',async()=>{
+ const rows=Array.from({length:500},(_,i)=>({ref:'R'+i,amount:'0.01',address:getPayAddressFromKeyring(createUserKeyring())}))
+ const sealed=await seal(rows,'5',true)
+ const state={rows,budget:'5',live:true,sealed,checked:[0,499]}
+ const file=await lock(state,pass)
+ assert.ok(file.length<1600000)
+ const resumed=await unlock(file,pass)
+ assert.deepEqual(resumed,state)
+ console.log('500 awards · encrypted bytes',file.length)
+})

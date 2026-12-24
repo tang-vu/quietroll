@@ -15,6 +15,27 @@ A hackathon organizer is about to distribute 3,000 USDC. Two winners share a des
 
 Sample addresses are throwaway fixtures. Never pay them. No wallet is needed.
 
+## Stop mid-review and come back tomorrow
+
+After fixing the sample, create tickets and mark one address checked. Choose **Save encrypted file**, use a unique passphrase and save the private file. Open a fresh tab, choose **Restore file** and compare the root. The roster starts masked and the original recipient tickets still work. Keep one authorized, up-to-date copy. The desk cannot detect rollback to an older valid file.
+
+| Share with | File or link | Contents |
+|---|---|---|
+| Public | Summary JSON | Count, total, route and optional roster root |
+| Public | Verifier link | Root only in the URL fragment |
+| One winner | Private ticket | That award, salt and inclusion path |
+| Organizer only | .quietroll backup | Encrypted roster, budget, review marks, mode and all tickets |
+
+The organizer can filter issues, search aliases, correct duplicate aliases and work through 20 rows per page. A match is a review aid. Always re-confirm the address before handoff. Editing the budget or roster retires the current tickets. Save before making changes.
+
+A winner can open the verifier link, compare the root to an independently published summary, enter their own Pay Address and select the ticket file. The link alone cannot establish who published it. No wallet or organizer login is required.
+
+### File recovery design
+
+[The backup module](vault.js) uses browser Web Crypto with AES-256-GCM, a fresh 12-byte IV and a key derived by PBKDF2-HMAC-SHA-256 with 600,000 iterations and a fresh 16-byte salt. The format label is authenticated. Use a long, unique passphrase and store it separately. There is no recovery service. The file length can reveal approximate roster size. Encryption does not protect an unlocked tab, a compromised device or a weak passphrase.
+
+The loader caps files at 1.6 MB and checks the format, SDK addresses, uniqueness, budget, review indices, ticket positions, amounts and every proof before replacing the open session. The test suite restores 500 generated recipients and checks equality of every ticket. It also exercises incorrect passphrases, altered files and mismatched awards.
+
 ## A real roster
 
 Import plain UTF-8 CSV with the exact header below, short unique aliases and decimal USDC amounts (up to two decimal places). The parser deliberately rejects quoted fields. Replace the placeholder with an actual Pay Address received privately. For one to four awards the desk permits individual review but suppresses public reporting.
@@ -30,8 +51,8 @@ Enter an approved budget. Collect a second confirmation through a trusted indepe
 
 - The desk uses the pure Pay Address module from [Anoma App SDK](https://github.com/anoma/anoma-app-sdk) 2.0.1. It decodes, checks integrity and re-encodes addresses locally. The build extracts the unmodified SDK region, omitting wallet and proving dependencies. Tests use the full SDK, including 500 fresh in-memory identities. Format checks establish neither ownership nor account activity.
 - Amounts are integer cents. A fixed field allowlist creates the public JSON. Create tickets before exporting for an optional SHA-256 Merkle root. Each leaf covers the version, network, token, Pay Address, canonical amount and a fresh 32-byte random salt. Nodes use a distinct tag and ordered pairs. An odd last node is duplicated. See [proof.js](proof.js) for the canonical UTF-8 JSON array format.
-- Download each private ticket and share it separately with the intended winner. They can verify it with their own address and an independently obtained public root via **Verify a ticket**. The path omits other recipients. A ticket discloses its own amount. A match establishes inclusion under that root only. It cannot establish the total, authorship, fairness or settlement. Publish one authoritative summary and retain the corresponding tickets securely. Reloading or editing loses this session.
-- No analytics, tracking, external scripts or browser storage. The page blocks network data requests with CSP. Hosting still sees page visits. Screens, extensions, downloaded files, clipboard history, repeated reports and outside knowledge of prize tiers can reveal data. Five is a suppression threshold, not an anonymity guarantee. Review the [AnomaPay privacy model](https://docs.anoma.net/anoma-pay-introduction) before use.
+- Download each private ticket and share it separately with the intended winner. They can verify it with their own address and an independently obtained public root via **Verify a ticket**. The path omits other recipients. A ticket discloses its own amount. A match establishes inclusion under that root only. It cannot establish the total, authorship, fairness or settlement. Publish one authoritative summary and retain the corresponding tickets securely. Close or reload only after saving a private backup.
+- No analytics, tracking, external scripts or automatic browser storage. The page blocks network data requests with CSP. Hosting still sees page visits. Screens, extensions, downloaded files, clipboard history, repeated reports and outside knowledge of prize tiers can reveal data. Five is a suppression threshold, not an anonymity guarantee. Review the [AnomaPay privacy model](https://docs.anoma.net/anoma-pay-introduction) before use.
 
 ## Reproduce
 

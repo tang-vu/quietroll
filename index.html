@@ -3,19 +3,31 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer"><title>QuietRoll · Grant desk for AnomaPay</title>
 <link rel="stylesheet" href="style.css"><script defer src="desk.js"></script></head>
-<body><header><div class="brand"><i aria-hidden="true">◒</i> QuietRoll</div><span class="local">● &nbsp; Local session</span><button id="reset">Reset demo</button><button id="load" class="dark">Import CSV</button></header>
+<body><header><div class="brand"><i aria-hidden="true">◒</i> QuietRoll</div><span class="local">● &nbsp; Local session</span><button id="resume">Restore file</button><button id="reset">Reset demo</button><button id="load" class="dark">Import CSV</button></header>
 <main><div class="hero"><div><div class="kicker">BNB SMART CHAIN &nbsp; / &nbsp; ANOMAPAY &nbsp; / &nbsp; USDC</div><h1>Grant desk</h1><p id="intro"></p></div><label>Approved budget · USDC<input id="cap" inputmode="decimal" value="3000" maxlength="12" autocomplete="off"></label></div>
 <div class="layout"><section><div id="status" role="status"></div><div class="box"><div class="bar"><h2 id="title">Private roster</h2><button id="hide">Mask roster</button></div>
-<div id="list"></div><p id="hint"></p></div>
+<div id="tools" class="bar">
+<input type="search" placeholder="Find an alias" id="search" aria-label="Find an alias" autocomplete="off" spellcheck="false">
+<select id="scope" aria-label="Filter roster"><option value="all">All awards</option><option value="issues">Needs attention</option><option value="todo">Unchecked</option><option value="done">Matched</option></select></div>
+<div id="list"></div><div id="pager" class="bar"><button id="prev">← Previous</button><span id="range"></span><button id="next">Next →</button></div><p id="hint"></p></div>
+<div class="box" id="backups"><div class="bar"><h2>Private backup</h2><button id="backup">Save encrypted file</button></div>
+<p id="backupStatus" role="status">Closing this tab clears the roster. Save a private file to keep tickets and review progress.</p></div>
 <section class="box" id="review" hidden><div class="bar"><h2 id="who"></h2><button id="close">Close</button></div><div id="inspect"></div></section>
 </section>
-<aside><div class="paper"><div class="bar"><strong>◒ &nbsp; QuietRoll</strong><small>PREVIEW</small></div><h2>Public summary</h2><div id="receipt"></div><p id="why"></p><div id="root"></div><button id="seal">Create private tickets</button><button id="save" class="dark">Export summary ↓</button><button id="verifyBtn">Verify a ticket ↗</button></div>
+<aside><div class="paper"><div class="bar"><strong>◒ &nbsp; QuietRoll</strong><small>PREVIEW</small></div><h2>Public summary</h2><div id="receipt"></div><p id="why"></p><div id="root"></div><button id="seal">Create private tickets</button><button id="save" class="dark">Export summary ↓</button><button id="link" hidden>Copy verifier link</button><button id="verifyBtn">Verify a ticket ↗</button></div>
 <details open><summary>Who can see what?</summary><p><b>Organizer</b> · Full roster in this tab. Use aliases. Mask before screen sharing.</p><p><b>Public</b> · Only the summary you choose to publish. Small groups or known tiers can still reveal amounts.</p><p><b>AnomaPay</b> · Shielded transfers limit public exposure. Participants and service infrastructure may see details. Deposits and withdrawals can be public.</p></details></aside></div>
 <footer><a href="quietroll.mp4">Watch the pitch ↗</a><span>Independent tool · SDK 2.0.1 · No wallet access</span><a href="https://docs.anoma.net/anoma-pay-introduction" target="_blank" rel="noreferrer">AnomaPay docs ↗</a><a href="https://github.com/tang-vu/quietroll" target="_blank" rel="noreferrer">Source ↗</a><button id="clear">Clear session</button></footer></main>
 <dialog id="import"><h2>Import a private roster</h2><p>Use aliases, positive USDC amounts with up to two decimals and AnomaPay Pay Addresses. Up to 500 rows, plain CSV without quotes. Never paste private keys. Import replaces this session.</p><input type="file" id="file" accept=".csv,text/csv" aria-label="Choose CSV">
 <textarea aria-label="CSV text" placeholder="ref,amount,address&#10;Team-A,125.50,pay_address_here" id="csv" spellcheck="false" autocomplete="off"></textarea>
 <p id="error" role="alert"></p><div class="bar"><button id="cancel">Cancel</button><button id="go" class="dark">Check roster</button></div></dialog>
-<dialog id="verifyDialog"><h2>Verify my allocation</h2><p>Paste the root from the organizer’s published summary. Enter your Pay Address and the private ticket file contents. This checks inclusion only. No payment, identity or batch total is verified.</p>
+<dialog id="verifyDialog"><h2>Verify my allocation</h2><p>Check the root against the organizer’s published summary, even if the link filled it in. Enter your Pay Address and the private ticket file contents. This checks inclusion only. No payment, identity or batch total is verified.</p>
 <label>Published root<input id="expected" maxlength="64" autocomplete="off" spellcheck="false"></label>
 <label>Your Pay Address<textarea id="destination" spellcheck="false" maxlength="200" autocomplete="off"></textarea></label>
-<label>Private ticket JSON<textarea id="ticket" maxlength="2400" spellcheck="false" autocomplete="off"></textarea></label><div class="bar"><button id="exitVerify">Close</button><button id="testTicket" class="dark">Verify locally</button></div><div id="ticketResult" role="status"></div></dialog></body></html>
+<label>Open a private ticket<input id="ticketFile" type="file" accept=".json"></label>
+<label>Private ticket JSON<textarea id="ticket" maxlength="2400" spellcheck="false" autocomplete="off"></textarea></label><div class="bar"><button id="exitVerify">Close</button><button id="testTicket" class="dark">Verify locally</button></div><div id="ticketResult" role="status"></div></dialog><dialog id="vault"><h2 id="vaultTitle">Save encrypted file</h2>
+<p id="vaultHint"></p><label id="archiveLabel">QuietRoll file<input id="archive" type="file" accept=".quietroll"></label>
+<label>Passphrase · 12 or more characters<input id="secret" type="password" autocomplete="new-password" maxlength="256"></label>
+<label id="confirmLabel">Repeat passphrase<input id="confirmSecret" type="password" autocomplete="new-password" maxlength="256"></label>
+<p>Choose a unique, long passphrase. Keep it separate from the file. There is no reset or recovery service. Never enter a wallet seed or key.</p>
+<p id="vaultError" role="alert"></p><div class="bar"><button id="exitVault">Cancel</button><button id="vaultAction" class="dark">Save encrypted file</button></div></dialog>
+</body></html>
