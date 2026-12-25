@@ -6,11 +6,11 @@
 
 A hackathon organizer is about to distribute 3,000 USDC. Two winners share a destination. Another sent an EVM address instead of an AnomaPay Pay Address. A spreadsheet might silently accept all three. QuietRoll holds the batch, checks each destination with the Anoma App SDK and helps issue individual inclusion tickets before a shielded payout.
 
-## Walkthrough in four frames
+The grant desk separates the private roster from the public summary. The violet ticket stays locked until the budget and every destination pass. On mobile, tap the compact ticket to jump to the export controls.
+
+<details><summary>Original video walkthrough · earlier interface</summary>
 
 ![Find a reused address before sending](quietroll-1.png)
-
-<details><summary>View the remaining steps</summary>
 
 ![Catch a valid address given for the wrong contact](quietroll-2.png)
 
@@ -79,7 +79,7 @@ npm run build
 python3 -m http.server 8080 --bind 127.0.0.1
 ~~~
 
-Open localhost port 8080. Only index.html, style.css and desk.js are needed at runtime. See NOTICES.txt for included modules. Never commit a roster or private ticket.
+Open localhost port 8080. Serve index.html, style.css, desk.js and manrope.woff2 from the same directory. See NOTICES.txt for included modules. Never commit a roster or private ticket.
 
 ## First deployment
 
