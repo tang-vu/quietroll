@@ -26,6 +26,11 @@ for(let i=0;i<40;i++){
  draw('waves','path',{d:'M-18 '+y+' C80 '+(y+120-i*5.7)+' 117 '+(y-118+i*6)+' 180 78 S275 '+(y+119-i*6)+' 384 '+y,opacity:'.68'})
  draw('flower','ellipse',{rx:67,ry:31,transform:'rotate('+i*4.5+')',opacity:'.81'})
 }
+const mini=document.querySelector('.print svg').cloneNode(true)
+mini.setAttribute('viewBox','93 0 174 156')
+for(const part of mini.querySelectorAll('[id]'))part.id='mini'+part.id
+for(const part of mini.querySelectorAll('[stroke="url(#w)"]'))part.setAttribute('stroke','url(#miniw)')
+document.querySelector('.sealArt').append(mini)
 function pretty(amount){return amount.replace(/\B(?=(\d{3})+(?!\d))/g,',')}
 function mark(alias,i){
  const node=el('i',alias.charAt(0).toUpperCase(),'avatar a'+i%6)
@@ -56,7 +61,13 @@ function render(keep=false){
  result.replaceChildren(el('i',a.ok?'✓':'!','state'),desc)
  if(live&&a.blocked&&!masked&&$('scope').value!=='issues')result.append(button('Find issues',()=>{$('scope').value='issues';$('search').value='';page=0;render()}))
  if(!masked&&!live&&a.blocked)result.append(button('Fix sample data →',()=>{filters();rows=structuredClone(example);render()}))
- else if(a.ok&&!masked&&checked.size<rows.length)result.append(button('Review next →',()=>inspect(rows.findIndex((_,i)=>!checked.has(i)))))
+ else if(a.ok&&!masked&&checked.size<rows.length){
+   result.append(button('Review next →',()=>inspect(rows.findIndex((_,i)=>!checked.has(i)))))
+   if(!sealed&&rows.length>=5&&!sealing){
+    const create=button('Create tickets',()=>{$('seal').click();create.disabled=true},'shortcut')
+    result.append(create)
+   }
+ }
  $('list').replaceChildren()
  const scope=$('scope').value,q=$('search').value.toLowerCase().trim()
  const visible=rows.map((_,i)=>i).filter(i=>rows[i].ref.toLowerCase().includes(q)&&
@@ -82,6 +93,9 @@ function render(keep=false){
  $('paper').classList.toggle('unlocked',!!doc)
  $('stamp').setAttribute('d',doc?'M-14 0l9 10L15 -10':'M-13 -3h26v20h-26zM-8 -3v-6a8 8 0 0 1 16 0v6M0 5v5')
  $('quick').hidden=!rows.length
+ $('ministamp').setAttribute('d',$('stamp').getAttribute('d'))
+ $('pocket').textContent=doc?pretty(doc.planned)+' USDC':'Withheld'
+ $('pStep').textContent=sealed?'View sealed summary':doc?'Make private tickets':'View unlock conditions'
  const sum=el('div',doc?pretty(doc.planned):'Withheld','sum')
  if(doc)sum.append(el('small',' USDC'))
  receipt.replaceChildren(sum,el('div','','rule'))
