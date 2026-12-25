@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer"><meta property="og:type" content="website">
 <meta property="og:url" content="https://tang-vu.github.io/quietroll/">
 <meta property="og:title" content="QuietRoll · Six awards. Three flagged rows.">
@@ -15,21 +15,49 @@
 <meta name="twitter:image" content="https://tang-vu.github.io/quietroll/quietroll-1.png">
 <meta name="twitter:image:alt" content="QuietRoll holds a six-award batch after detecting two duplicate destinations and one public wallet.">
 <title>QuietRoll · Grant desk for AnomaPay</title>
-<link rel="stylesheet" href="style.css?v=8ac9c81854cb"><script defer src="desk.js?v=2f15bf3a46ad"></script></head>
-<body><header><div class="brand"><i aria-hidden="true">◒</i> QuietRoll</div><span class="local">● &nbsp; Local session</span><button id="resume">Restore file</button><button id="reset">Reset demo</button><button id="load" class="dark">Import CSV</button></header>
-<main><div class="hero"><div><div class="kicker">BNB SMART CHAIN &nbsp; / &nbsp; ANOMAPAY &nbsp; / &nbsp; USDC</div><h1>Grant desk</h1><p id="intro"></p></div><label>Approved budget · USDC<input id="cap" inputmode="decimal" value="3000" maxlength="12" autocomplete="off"></label></div>
-<div class="layout"><section><div id="status" role="status"></div><div class="box"><div class="bar"><h2 id="title">Private roster</h2><button id="hide">Mask roster</button></div>
-<div id="tools" class="bar">
+<link rel="stylesheet" href="style.css?v=d1360b6fe70f"><script defer src="desk.js?v=17f9b9d02dc7"></script></head>
+<body><header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><path fill="currentColor" d="M19 2a17 17 0 1 0 0 34h19L19 17v12a10 10 0 1 1 10-10h7A17 17 0 0 0 19 2Z"/><path fill="currentColor" d="M24 19h12v12Z"/></svg>QuietRoll</div><span class="sep"></span><span class="local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3m-4 4v2"/></svg>Local only</span>
+<div class="actions">
+<button id="verifyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Zm12 2v1m0 3v1m0 3v1"/></svg>Verify a ticket</button>
+<button id="resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 3 8m6-12v6l3 2"/></svg>Restore file</button>
+<button id="load" class="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import CSV</button></div></div></header>
+<main class="wrap">
+<div class="hero"><div><div class="headline"><h1>Grant desk</h1><button id="reset" title="Restart with six sample grants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>Reset demo</button></div><p id="intro"></p></div>
+<label class="budget" for="cap"><span>Approved budget</span><span class="currency"><span class="coin">$</span><input id="cap" inputmode="decimal" maxlength="12" autocomplete="off" aria-label="Approved budget in USDC"><b>USDC</b></span></label></div>
+<div class="layout"><section class="desk">
+<div class="box roster"><div class="bar"><h2 id="title"></h2><button id="hide"></button></div>
+<div id="status" role="status"></div><div class="jump"><a href="#paper">Public summary ↓</a></div>
+<div id="tools" class="bar"><div class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 6 5 5"/></svg>
 <input type="search" placeholder="Find an alias" id="search" aria-label="Find an alias" autocomplete="off" spellcheck="false">
-<select id="scope" aria-label="Filter roster"><option value="all">All awards</option><option value="issues">Needs attention</option><option value="todo">Unchecked</option><option value="done">Matched</option></select></div>
-<div id="list"></div><div id="pager" class="bar"><button id="prev">← Previous</button><span id="range"></span><button id="next">Next →</button></div><p id="hint"></p></div>
+</div><select id="scope" aria-label="Filter roster"><option value="all">All awards</option><option value="issues">Needs attention</option><option value="todo">Unchecked</option><option value="done">Matched</option></select></div>
+<div id="cols" aria-hidden="true"><span>Recipient</span><span>Pay Address</span><span>USDC</span><span>Status</span><span></span></div><div id="list"></div><div id="pager" class="bar"><button id="prev">← Previous</button><span id="range"></span><button id="next">Next →</button></div><p id="hint"></p></div>
 <div class="box" id="backups"><div class="bar"><h2>Private backup</h2><button id="backup">Save encrypted file</button></div>
 <p id="backupStatus" role="status">Closing this tab clears the roster. Save a private file to keep tickets and review progress.</p></div>
-<section class="box" id="review" hidden><div class="bar"><h2 id="who"></h2><button id="close">Close</button></div><div id="inspect"></div></section>
-</section>
-<aside><div class="paper"><div class="bar"><strong>◒ &nbsp; QuietRoll</strong><small>PREVIEW</small></div><h2>Public summary</h2><div id="receipt"></div><p id="why"></p><div id="root"></div><button id="seal">Create private tickets</button><button id="save" class="dark">Export summary ↓</button><button id="link" hidden>Copy verifier link</button><button id="verifyBtn">Verify a ticket ↗</button></div>
-<details open><summary>Who can see what?</summary><p><b>Organizer</b> · Full roster in this tab. Use aliases. Mask before screen sharing.</p><p><b>Public</b> · Only the summary you choose to publish. Small groups or known tiers can still reveal amounts.</p><p><b>AnomaPay</b> · Shielded transfers limit public exposure. Participants and service infrastructure may see details. Deposits and withdrawals can be public.</p></details></aside></div>
+
+</section><aside>
+<article class="paper" id="paper">
+<div class="ink">
+<div class="tline"><strong><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><path fill="currentColor" d="M19 2a17 17 0 1 0 0 34h19L19 17v12a10 10 0 1 1 10-10h7A17 17 0 0 0 19 2Z"/><path fill="currentColor" d="M24 19h12v12Z"/></svg>QuietRoll</strong><span id="stage">On hold</span></div>
+<div class="print" aria-hidden="true"><svg viewBox="0 0 360 156">
+<defs><linearGradient id="w" x2="1" y2=".2"><stop stop-color="#6effef"/><stop stop-color="#f4ffff" offset=".5"/><stop stop-color="#d9baff" offset="1"/></linearGradient></defs>
+<g id="waves" stroke="url(#w)" stroke-width=".72" fill="none"></g>
+<g transform="translate(180 78)">
+<g id="flower" stroke="#d0fbff" stroke-width=".8" fill="none"></g>
+<circle r="39" fill="#4134d1" stroke="white" stroke-width=".9"/>
+<circle r="34" fill="none" stroke="white" stroke-width=".8" stroke-dasharray="1 3"/>
+<path id="stamp" d="M-13 -3h26v20h-26zM-8 -3v-6a8 8 0 0 1 16 0v6M0 5v5" stroke="white" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg></div>
+<h2>Public summary</h2>
+<div id="receipt"></div></div>
+<div class="tear"></div><div class="slip">
+<p id="why"></p><div id="root"></div>
+<button id="seal" class="dark">Create private tickets</button><button id="save">Export summary ↓</button><button id="link" hidden>Copy verifier link</button></div></article>
+<a class="quick" href="#status" id="quick" hidden>Back to roster ↑</a>
+<details><summary>Who can see what?</summary><p><b>Organizer</b> · Full roster in this tab. Use aliases. Mask before screen sharing.</p><p><b>Public</b> · Only the summary you choose to publish. Small groups or known tiers can still reveal amounts.</p><p><b>AnomaPay</b> · Shielded transfers limit public exposure. Participants and service infrastructure may see details. Deposits and withdrawals can be public.</p></details></aside></div>
 <footer><a href="quietroll.mp4">Watch the pitch ↗</a><span>Independent tool · SDK 2.0.1 · No wallet access</span><a href="https://docs.anoma.net/anoma-pay-introduction" target="_blank" rel="noreferrer">AnomaPay docs ↗</a><a href="https://github.com/tang-vu/quietroll" target="_blank" rel="noreferrer">Source ↗</a><button id="clear">Clear session</button></footer></main>
+
+<dialog id="review"><div class="bar"><h2 id="who"></h2><button id="close">Close</button></div><div id="inspect"></div></dialog>
 <dialog id="import"><h2>Import a private roster</h2><p>Use aliases, positive USDC amounts with up to two decimals and AnomaPay Pay Addresses. Up to 500 rows, plain CSV without quotes. Never paste private keys. Import replaces this session.</p><input type="file" id="file" accept=".csv,text/csv" aria-label="Choose CSV">
 <textarea aria-label="CSV text" placeholder="ref,amount,address&#10;Team-A,125.50,pay_address_here" id="csv" spellcheck="false" autocomplete="off"></textarea>
 <p id="error" role="alert"></p><div class="bar"><button id="cancel">Cancel</button><button id="go" class="dark">Check roster</button></div></dialog>

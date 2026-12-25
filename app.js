@@ -12,7 +12,26 @@ function invalidate(){
  $('backupStatus').textContent='Closing this tab clears the roster. Save a private file to keep tickets and review progress.'
 }
 let rows=[],live=false,masked=false,checked=new Set()
-function close(){ $('inspect').replaceChildren();$('who').textContent='';$('review').hidden=true }
+function close(){ if($('review').open)$('review').close();$('inspect').replaceChildren();$('who').textContent='' }
+$('review').oncancel=()=>close()
+const svg='http://www.w3.org/2000/svg'
+function draw(id,tag,attributes){
+ const n=document.createElementNS(svg,tag)
+ for(const [name,v] of Object.entries(attributes))n.setAttribute(name,v)
+ $(id).append(n)
+}
+// Engraved curves on the local ticket. These carry no roster data.
+for(let i=0;i<40;i++){
+ const y=24+i*2.75
+ draw('waves','path',{d:'M-18 '+y+' C80 '+(y+120-i*5.7)+' 117 '+(y-118+i*6)+' 180 78 S275 '+(y+119-i*6)+' 384 '+y,opacity:'.68'})
+ draw('flower','ellipse',{rx:67,ry:31,transform:'rotate('+i*4.5+')',opacity:'.81'})
+}
+function pretty(amount){return amount.replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function mark(alias,i){
+ const node=el('i',alias.charAt(0).toUpperCase(),'avatar a'+i%6)
+ node.setAttribute('aria-hidden','true')
+ return node
+}
 function reset(batch,mode,budget){
  invalidate();filters();rows=structuredClone(batch);live=mode;masked=false;checked.clear();$('cap').value=budget;render()
 }
@@ -22,17 +41,20 @@ function demo(){
 function render(keep=false){
  if(!keep)close()
  const budget=$('cap').value, a=audit(rows,budget,live)
- $('intro').textContent=!live?'Practice run · Catch two mistakes before sending six awards.':'Private workspace · Check your roster before opening AnomaPay.'
- $('title').textContent=(live?'Private':'Sample')+' roster · '+rows.length
+ $('intro').textContent=!live?'Sample round · Check six awards before sharing the budget.':'Private round · Check every destination before opening AnomaPay.'
+ $('title').textContent='Private roster'
+ $('title').append(el('small',rows.length))
+ $('cols').hidden=masked||!rows.length
  $('hide').textContent=masked?'Reveal roster':'Mask roster'
  $('tools').hidden=masked||!rows.length
  $('backup').disabled=!a.ok||masked||sealing
  $('link').hidden=!sealed
  const result=$('status'),desc=el('div')
  result.className=a.ok?'':'bad'
- desc.append(el('strong',a.ok?'Ready for individual review':a.blocked?a.blocked+' rows need attention':'Review required'))
+ desc.append(el('strong',a.ok?(checked.size===rows.length?'All addresses checked':'Ready for individual review'):a.blocked?a.blocked+' rows need attention':'Review required'))
  desc.append(el('span',a.flags.join(' ')||(a.ok?checked.size+' of '+rows.length+' addresses cross-checked · No payments sent':live?'Resolve every flag before handoff.':'One reused destination and one public wallet.')))
- result.replaceChildren(desc)
+ result.replaceChildren(el('i',a.ok?'✓':'!','state'),desc)
+ if(live&&a.blocked&&!masked&&$('scope').value!=='issues')result.append(button('Find issues',()=>{$('scope').value='issues';$('search').value='';page=0;render()}))
  if(!masked&&!live&&a.blocked)result.append(button('Fix sample data →',()=>{filters();rows=structuredClone(example);render()}))
  else if(a.ok&&!masked&&checked.size<rows.length)result.append(button('Review next →',()=>inspect(rows.findIndex((_,i)=>!checked.has(i)))))
  $('list').replaceChildren()
@@ -49,17 +71,25 @@ function render(keep=false){
  if(!masked)visible.slice(offset,offset+pageSize).forEach(i=>{
    const r=rows[i]
    const line=el('div','','row'),bad=a.issues[i].length>0
-   line.append(el('b',r.ref),el('span',r.address.slice(0,6)+'…'+r.address.slice(-5),'addr'),el('span',cents(r.amount)?money(cents(r.amount)):'—','amt'),
+   const alias=el('b',r.ref);alias.prepend(mark(r.ref,i))
+   line.append(alias,el('span',r.address.slice(0,6)+'…'+r.address.slice(-5),'addr'),el('span',cents(r.amount)?pretty(money(cents(r.amount))):'—','amt'),
    el('span',bad?a.issues[i].join(' · '):checked.has(i)?'Matched':'Format OK',bad?'chip bad':'chip'))
    const b=button(bad?'Inspect':'Review',()=>inspect(i));b.setAttribute('aria-label',b.textContent+' '+r.ref);line.append(b);$('list').append(line)
  })
  $('hint').textContent=masked?'Roster hidden on screen. Clear the session to discard it.':'USDC amounts exclude fees. An address checksum cannot establish who controls the account.'
  const doc=summary(rows,budget,live), receipt=$('receipt')
- receipt.replaceChildren(el('div',doc?doc.planned+' USDC':'Withheld','sum'),el('div','','rule'))
+ $('stage').textContent=sealed?'Sealed':doc?'Ready':'On hold'
+ $('paper').classList.toggle('unlocked',!!doc)
+ $('stamp').setAttribute('d',doc?'M-14 0l9 10L15 -10':'M-13 -3h26v20h-26zM-8 -3v-6a8 8 0 0 1 16 0v6M0 5v5')
+ $('quick').hidden=!rows.length
+ const sum=el('div',doc?pretty(doc.planned):'Withheld','sum')
+ if(doc)sum.append(el('small',' USDC'))
+ receipt.replaceChildren(sum,el('div','','rule'))
+ if(!doc)receipt.append(el('div','BNB Smart Chain   /   AnomaPay','rail'))
  if(doc)for(const [key,v] of [['Awards',doc.awards],['Network',doc.network],['Route',doc.route],['Type',doc.document]]){
   const p=el('div','','pair');p.append(el('span',key),el('b',v));receipt.append(p)
  }
- $('why').textContent=doc?doc.status+' No aliases or addresses in the file.':!a.ok?'Resolve roster and budget issues to unlock the summary.':'At least five awards are required for this summary.'
+ $('why').textContent=doc?doc.status+' No aliases or addresses in the file.':!a.ok?'Resolve all flags to unlock the summary. Recipient details stay private.':'At least five awards are required for this summary.'
  $('seal').disabled=!doc||!!sealed||sealing||masked
  $('seal').textContent=sealed?'Tickets ready':'Create private tickets'
  $('root').textContent=sealed?'Roster root · '+sealed.root:''
@@ -69,7 +99,7 @@ function render(keep=false){
 }
 function inspect(i,edit=false){
  close(); const row=rows[i],a=audit(rows,$('cap').value,live),box=$('inspect')
- $('review').hidden=false;$('who').textContent=row.ref+' · '+(cents(row.amount)?money(cents(row.amount)):'Check amount')+' USDC'
+ $('review').showModal();$('who').textContent=row.ref+' · '+(cents(row.amount)?money(cents(row.amount)):'Check amount')+' USDC'
  if(!a.ok||edit){
   box.append(el('p',a.issues[i].join('. ')||(edit?'Edits discard the current tickets and checks.':'Batch on hold. Correct other rows or the budget first.')))
   if(live){
@@ -87,6 +117,7 @@ function inspect(i,edit=false){
   const compareNow=()=>{
    const equal=compare.value.trim()===row.address
    if(!equal&&checked.delete(i))render(true)
+   feedback.className=equal?'pass':'fail'
    feedback.textContent=equal?'Full address matches. Check the person and amount separately.':'Mismatch. Handoff paused. Confirm with the recipient.'
    next.replaceChildren()
    if(!equal)return
@@ -110,7 +141,7 @@ function inspect(i,edit=false){
   else group.append(button('Compare full address',compareNow),button('Edit award',()=>inspect(i,true)))
   box.append(el('p','Ask the recipient to confirm their Pay Address through a trusted second channel.'),compare,group,feedback,next)
  }
- $('review').scrollIntoView({block:'center'})
+ $('review').scrollTop=0
 }
 $('search').oninput=$('scope').onchange=()=>{page=0;render()}
 $('prev').onclick=()=>{page--;render()}
@@ -152,7 +183,7 @@ $('testTicket').onclick=async()=>{
  let result='No match. Check the ticket, Pay Address and published root.'
  try{const ticket=JSON.parse($('ticket').value)
  if(await verify(ticket,$('destination').value.trim(),$('expected').value.trim()))result='Included · '+ticket.amount+' USDC · Allocation only. No payment verified.'}catch{}
- if(attempts===id)$('ticketResult').textContent=result
+ if(attempts===id){$('ticketResult').className=result.startsWith('Included')?'pass':'fail';$('ticketResult').textContent=result}
 }
 $('ticketFile').onchange=async()=>{
  const file=$('ticketFile').files[0],stamp=++attempts
