@@ -2,21 +2,21 @@
 
 **Show the budget. Let each winner check their own award. Keep the roster off the public web.**
 
-[Open the grant desk](https://tang-vu.github.io/quietroll/) · [Watch the 48-second pitch](https://tang-vu.github.io/quietroll/quietroll.mp4) · [AnomaPay](https://anomapay.app/) · [BNB Chain support](https://anoma.net/blog/the-anomapay-public-beta-is-live-on-bnb-chain)
+[Open the grant desk](https://tang-vu.github.io/quietroll/) · [Watch the 48-second pitch](https://tang-vu.github.io/quietroll/quietroll.mp4?v=1c3c1055b8) · [English captions](quietroll.vtt) · [AnomaPay](https://anomapay.app/) · [BNB Chain support](https://anoma.net/blog/the-anomapay-public-beta-is-live-on-bnb-chain)
 
 A hackathon organizer is about to distribute 3,000 USDC. Two winners share a destination. Another sent an EVM address instead of an AnomaPay Pay Address. A spreadsheet might silently accept all three. QuietRoll holds the batch, checks each destination with the Anoma App SDK and helps issue individual inclusion tickets before a shielded payout.
 
 The grant desk separates the private roster from the public summary. The violet ticket stays locked until the budget and every destination pass. On mobile, tap the compact ticket to jump to the export controls.
 
-<details><summary>Original video walkthrough · earlier interface</summary>
+<details><summary>Demo frames · current interface</summary>
 
-![Find a reused address before sending](quietroll-1.png)
+![Spot a shared address before handing out awards](quietroll-1.png)
 
-![Catch a valid address given for the wrong contact](quietroll-2.png)
+![Pause when the second address differs](quietroll-2.png)
 
-![Verify the recipient’s own allocation](quietroll-3.png)
+![Check the original ticket locally](quietroll-3.png)
 
-![Reject a changed amount](quietroll-4.png)
+![Reject the altered ticket](quietroll-4.png)
 
 </details>
 
